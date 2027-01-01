@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="540" viewBox="0 0 900 540">
+  <defs><radialGradient id="space"><stop stop-color="#28265b"/><stop offset="1" stop-color="#080c20"/></radialGradient></defs>
+  <rect width="900" height="540" fill="url(#space)"/>
+  <g fill="#e1e7ff"><circle cx="91" cy="78" r="3"/><circle cx="210" cy="140" r="2"/><circle cx="756" cy="85" r="3"/><circle cx="826" cy="274" r="2"/><circle cx="138" cy="390" r="2"/><circle cx="570" cy="65" r="2"/></g>
+  <circle cx="692" cy="186" r="102" fill="#305b93" stroke="#8ad6ec" stroke-width="10"/><circle cx="692" cy="186" r="78" fill="#19274e" stroke="#7186c2" stroke-width="7"/>
+  <path d="M245 190h312l-35 42H281zM281 232h241l-34 138-95 77-89-80z" fill="#677496" stroke="#b4c8f1" stroke-width="6"/>
+  <rect x="332" y="260" width="139" height="86" rx="12" fill="#152347"/><path d="M350 289h105m-105 23h72" stroke="#7ee8f5" stroke-width="8" stroke-linecap="round"/>
+  <path d="M245 190l-118-60 12-21 139 52m279 29 123-72 13 22-111 82" fill="#59769c" stroke="#a7c7ed" stroke-width="6"/>
+  <path d="M122 105l-30-14m48 2-12-29m-19 57-31 7m630-30 30-17m-4 43 33 4m-47-33 10-30" stroke="#59d3ec" stroke-width="7"/>
+</svg>
