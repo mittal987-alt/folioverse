@@ -1,0 +1,317 @@
+{
+  "info": {
+    "name": "FolioVerse 3D - Phase 1D & 1E API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "projectId", "value": "" },
+    { "key": "skillId", "value": "" },
+    { "key": "educationId", "value": "" },
+    { "key": "experienceId", "value": "" },
+    { "key": "socialLinkId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aayush Mittal\",\n  \"email\": \"aayush@example.com\",\n  \"username\": \"aayushmittal\",\n  \"password\": \"StrongPassword123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aayush@example.com\",\n  \"password\": \"StrongPassword123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profile" }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aayush Mittal\",\n  \"username\": \"aayushmittal\",\n  \"headline\": \"Full-Stack & 3D Web Engineer\",\n  \"bio\": \"Building interactive 3D developer portfolios with Next.js and Node.js.\",\n  \"location\": \"Bengaluru, India\",\n  \"avatar\": \"https://example.com/avatar.png\"\n}"
+            },
+            "url": "{{baseUrl}}/api/profile"
+          }
+        },
+        {
+          "name": "Get Profile Completion",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profile/completion" }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "List Projects (Paginated)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/projects?page=1&limit=10&sortBy=createdAt&sortOrder=desc"
+          }
+        },
+        {
+          "name": "Create Project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.project?.id) pm.collectionVariables.set('projectId', json.data.project.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"FolioVerse 3D\",\n  \"description\": \"Interactive 3D portfolio SaaS platform\",\n  \"imageUrl\": \"https://example.com/folioverse.png\",\n  \"githubUrl\": \"https://github.com/aayushmittal/folioverse\",\n  \"liveUrl\": \"https://folioverse.dev\",\n  \"techStack\": [\"TypeScript\", \"Next.js\", \"Three.js\", \"PostgreSQL\"],\n  \"featured\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/projects"
+          }
+        },
+        {
+          "name": "Get Project By ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/projects/{{projectId}}" }
+        },
+        {
+          "name": "Update Project",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"FolioVerse 3D v2\",\n  \"featured\": false\n}"
+            },
+            "url": "{{baseUrl}}/api/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Delete Project",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/projects/{{projectId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Skills",
+      "item": [
+        {
+          "name": "List Skills",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/skills" }
+        },
+        {
+          "name": "Create Skill",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.skill?.id) pm.collectionVariables.set('skillId', json.data.skill.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"TypeScript\",\n  \"category\": \"Programming Languages\",\n  \"proficiency\": 95\n}"
+            },
+            "url": "{{baseUrl}}/api/skills"
+          }
+        },
+        {
+          "name": "Update Skill",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"proficiency\": 98\n}" },
+            "url": "{{baseUrl}}/api/skills/{{skillId}}"
+          }
+        },
+        {
+          "name": "Delete Skill",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/skills/{{skillId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Education",
+      "item": [
+        {
+          "name": "List Education",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/education" }
+        },
+        {
+          "name": "Create Education",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.education?.id) pm.collectionVariables.set('educationId', json.data.education.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"institution\": \"IIT Delhi\",\n  \"degree\": \"B.Tech\",\n  \"field\": \"Computer Science\",\n  \"startDate\": \"2020-08-01\",\n  \"endDate\": \"2024-05-30\",\n  \"description\": \"Graduated with honors\"\n}"
+            },
+            "url": "{{baseUrl}}/api/education"
+          }
+        },
+        {
+          "name": "Update Education",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"First class with distinction\"\n}" },
+            "url": "{{baseUrl}}/api/education/{{educationId}}"
+          }
+        },
+        {
+          "name": "Delete Education",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/education/{{educationId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Experience",
+      "item": [
+        {
+          "name": "List Experience",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/experience" }
+        },
+        {
+          "name": "Create Experience",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.experience?.id) pm.collectionVariables.set('experienceId', json.data.experience.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company\": \"FolioVerse Labs\",\n  \"position\": \"Senior Backend Engineer\",\n  \"description\": \"Architected APIs with Express, TypeScript, and Prisma 7.\",\n  \"startDate\": \"2024-06-01\",\n  \"current\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/experience"
+          }
+        },
+        {
+          "name": "Update Experience",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"current\": false,\n  \"endDate\": \"2026-01-15\"\n}" },
+            "url": "{{baseUrl}}/api/experience/{{experienceId}}"
+          }
+        },
+        {
+          "name": "Delete Experience",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/experience/{{experienceId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Social Links",
+      "item": [
+        {
+          "name": "List Social Links",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/social-links" }
+        },
+        {
+          "name": "Create Social Link",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.socialLink?.id) pm.collectionVariables.set('socialLinkId', json.data.socialLink.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"platform\": \"GitHub\",\n  \"url\": \"https://github.com/aayushmittal\"\n}"
+            },
+            "url": "{{baseUrl}}/api/social-links"
+          }
+        },
+        {
+          "name": "Update Social Link",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://github.com/aayush-dev\"\n}"
+            },
+            "url": "{{baseUrl}}/api/social-links/{{socialLinkId}}"
+          }
+        },
+        {
+          "name": "Delete Social Link",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/social-links/{{socialLinkId}}" }
+        }
+      ]
+    }
+  ]
+}

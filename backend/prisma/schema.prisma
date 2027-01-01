@@ -1,0 +1,289 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ResumeProcessingStatus {
+  UPLOADED
+  PARSING
+  PARSED
+  APPROVED
+  FAILED
+}
+
+enum AnalyticsEventType {
+  PORTFOLIO_VIEW
+  PROJECT_CLICK
+  RESUME_DOWNLOAD
+  CONTACT_CLICK
+  SOCIAL_LINK_CLICK
+  QR_VISIT
+}
+
+enum ContactMessageStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+enum TestimonialStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  passwordHash  String
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
+  profile       Profile?
+  refreshTokens RefreshToken[]
+  resumeUploads ResumeUpload[]
+  aiUsage       AIUsage[]
+  magicLinks    MagicLinkToken[]
+}
+
+model MagicLinkToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  usedAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model Profile {
+  id                 String       @id @default(cuid())
+  userId             String       @unique
+  username           String       @unique
+  headline           String?
+  bio                String?
+  location           String?
+  avatar             String?
+  resumeUrl          String?
+  publicContactEmail String?
+  createdAt          DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime     @updatedAt @db.Timestamptz(3)
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projects           Project[]
+  skills             Skill[]
+  education          Education[]
+  experience         Experience[]
+  socialLinks        SocialLink[]
+  portfolio          Portfolio?
+}
+
+model Project {
+  id              String           @id @default(cuid())
+  profileId       String
+  title           String
+  description     String?
+  imageUrl        String?
+  githubUrl       String?
+  liveUrl         String?
+  techStack       String[]         @default([])
+  featured        Boolean          @default(false)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
+  profile         Profile          @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  analyticsEvents AnalyticsEvent[]
+
+  @@index([profileId])
+}
+
+model Skill {
+  id          String  @id @default(cuid())
+  profileId   String
+  name        String
+  category    String
+  proficiency Int
+  profile     Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model Education {
+  id          String    @id @default(cuid())
+  profileId   String
+  institution String
+  degree      String
+  field       String
+  startDate   DateTime  @db.Date
+  endDate     DateTime? @db.Date
+  description String?
+  profile     Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model Experience {
+  id          String    @id @default(cuid())
+  profileId   String
+  company     String
+  position    String
+  description String?
+  startDate   DateTime  @db.Date
+  endDate     DateTime? @db.Date
+  current     Boolean   @default(false)
+  profile     Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model SocialLink {
+  id        String  @id @default(cuid())
+  profileId String
+  platform  String
+  url       String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model Portfolio {
+  id              String                  @id @default(cuid())
+  profileId       String                  @unique
+  slug            String                  @unique
+  theme           String                  @default("default")
+  isPublished     Boolean                 @default(false)
+  seoTitle        String?
+  seoDescription  String?
+  socialImageUrl  String?
+  customDomain    String?                 @unique
+  customDomainVerified Boolean            @default(false)
+  customDomainVerificationToken String?
+  createdAt       DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime                @updatedAt @db.Timestamptz(3)
+  profile         Profile                 @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  themeSettings   PortfolioThemeSettings?
+  analyticsEvents AnalyticsEvent[]
+  contactMessages ContactMessage[]
+  testimonials    Testimonial[]
+}
+
+model Testimonial {
+  id           String            @id @default(cuid())
+  portfolioId  String
+  authorName   String
+  authorRole   String?
+  authorCompany String?
+  message      String
+  avatarUrl    String?
+  status       TestimonialStatus @default(PENDING)
+  featured     Boolean           @default(false)
+  sortOrder    Int               @default(0)
+  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime          @updatedAt @db.Timestamptz(3)
+  portfolio    Portfolio         @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  @@index([portfolioId, status, sortOrder, createdAt])
+}
+
+model PortfolioThemeSettings {
+  id                  String    @id @default(cuid())
+  portfolioId         String    @unique
+  themeId             String    @default("developer-workspace-3d")
+  environmentSettings Json      @db.JsonB
+  lightingSettings    Json      @db.JsonB
+  colorSettings       Json      @db.JsonB
+  objectSettings      Json      @db.JsonB
+  animationSettings   Json      @db.JsonB
+  cameraSettings      Json      @db.JsonB
+  publishedSettings   Json?     @db.JsonB
+  publishedAt         DateTime? @db.Timestamptz(3)
+  createdAt           DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @db.Timestamptz(3)
+  portfolio           Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  @@index([themeId])
+}
+
+model ResumeUpload {
+  id               String                 @id @default(cuid())
+  userId           String
+  storageKey       String                 @unique
+  originalFilename String
+  byteSize         Int
+  processingStatus ResumeProcessingStatus @default(UPLOADED)
+  extractedData    Json?                  @db.JsonB
+  parseError       String?
+  parsedAt         DateTime?              @db.Timestamptz(3)
+  approvedAt       DateTime?              @db.Timestamptz(3)
+  createdAt        DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime               @updatedAt @db.Timestamptz(3)
+  user             User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model AIUsage {
+  id         String   @id @default(cuid())
+  userId     String
+  feature    String
+  provider   String
+  tokenUsage Int?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([feature, createdAt])
+}
+
+model AnalyticsEvent {
+  id             String             @id @default(cuid())
+  portfolioId    String
+  projectId      String?
+  eventType      AnalyticsEventType
+  referrerSource String             @default("direct")
+  deviceType     String
+  visitorHash    String
+  dedupeKey      String             @unique
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  portfolio      Portfolio          @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  project        Project?           @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([portfolioId, createdAt])
+  @@index([portfolioId, eventType, createdAt])
+  @@index([portfolioId, visitorHash, createdAt])
+  @@index([portfolioId, projectId, createdAt])
+}
+
+model ContactMessage {
+  id          String               @id @default(cuid())
+  portfolioId String
+  senderName  String
+  senderEmail String
+  subject     String?
+  message     String
+  status      ContactMessageStatus @default(NEW)
+  readAt      DateTime?            @db.Timestamptz(3)
+  createdAt   DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime             @updatedAt @db.Timestamptz(3)
+  portfolio   Portfolio            @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  @@index([portfolioId, status, createdAt])
+  @@index([portfolioId, createdAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
